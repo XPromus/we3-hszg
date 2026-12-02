@@ -2,10 +2,34 @@
 
 == Schichten
 
-#let jpa_stack_diagram = read("../../../Images/jpa_stack.mmd")
-
 #slide(align: horizon)[
-  #mermaid(jpa_stack_diagram) 
+  #set text(size: 20pt)
+  #let nodeWidth = 30em
+  #fletcher-diagram(
+    node-stroke: hszg-green + 3pt,
+    node-fill: background,
+    node-inset: 15pt,
+    node-corner-radius: 0pt,
+    spacing: (10mm, 5mm),
+
+    edge((-1, 0), "-|>", (-1, 5), stroke: hszg-green + 3pt),
+
+    fletcher.node((0, 0), [Custom Repositories, Services], width: nodeWidth),
+    pause,
+    fletcher.node((0, 1), [Spring Data JPA \ #text(size: 18pt)[_Repository Interfaces, Derived Queries_]], width: nodeWidth),
+    pause,
+    fletcher.node((0, 2), [Jakarta Persistance (JPA), JPQL, ...], width: nodeWidth),
+    pause,
+    fletcher.node((0, 3), [Hibernate ORM \ #text(size: 18pt)[_SQL Generation, Dirty Checking, Caching_]], width: nodeWidth),
+    pause,
+    fletcher.node((0, 4), [JDBC Driver], width: nodeWidth),
+    pause,
+    fletcher.node((0, 5), [Datenbank], width: nodeWidth),
+  )
+
+  #speaker-note()[
+    
+  ]
 ]
 
 #slide(align: horizon)[

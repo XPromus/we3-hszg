@@ -1,4 +1,5 @@
 #import "./colors.typ": *
+#import "packages.typ": *
 
 #let textbox(content) = rect(
   width: 100%,
@@ -24,3 +25,6 @@
     #content
   ]
 ]
+
+#let fletcher-diagram = touying-reduce.with(fletcher)
+#let cetz-canvas = touying-reduce.with(cetz)
