@@ -1,0 +1,6 @@
+graph TD
+    R["PartTree<br/><i>findByTitleContainingIgnoreCaseAndDone</i>"]
+    R --> S["Subject<br/>type = FIND<br/>(findBy / getBy / readBy /<br/>queryBy / streamBy / existsBy / countBy / deleteBy)<br/>distinct = false<br/>limit = none"]
+    R --> P["Predicate<br/>operator = AND"]
+    P --> P1["Part 1<br/>property = 'title'<br/>type = LIKE (CONTAINING)<br/>ignoreCase = true<br/>param #0 → title: String"]
+    P --> P2["Part 2<br/>property = 'done'<br/>type = SIMPLE_PROPERTY<br/>ignoreCase = false<br/>param #1 → done: Boolean"]

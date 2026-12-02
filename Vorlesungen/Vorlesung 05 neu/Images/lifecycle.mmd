@@ -1,0 +1,10 @@
+stateDiagram-v2
+    [*] --> New : new Todo()
+    New --> Managed : persist() / save()
+    Managed --> Removed : remove() / delete()
+    Removed --> [*] : DELETE at flush/commit
+    Managed --> Detached : context closed / clear()
+    Detached --> Managed : merge()
+    New --> Managed : find() loads it
+    Detached --> [*]
+    

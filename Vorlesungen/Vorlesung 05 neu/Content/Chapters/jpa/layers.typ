@@ -1,0 +1,106 @@
+#import "../../../Template/hszg.typ": *
+
+== Schichten
+
+#let jpa_stack_diagram = read("../../../Images/jpa_stack.mmd")
+
+#slide(align: horizon)[
+  #mermaid(jpa_stack_diagram) 
+]
+
+#slide(align: horizon)[
+  *JDBC (Die Baseline):*
+  - Roher Datenbank Zugang über Java
+  - Der Entwickler verwaltet Verbindungen, schreibt SQL und mapped `ResultSet` manuell auf Felder
+  - Es funktioniert, ist aber verbose und zieht SQL in den Business-Code
+
+  #pause
+
+  *Hibernate (Der Provider):*
+  - Hibernate ist der praktische Standard für JPA Implementierungen und der Standard in Springboot
+  - Übersetzt Entity-State zu SQL und setzt Dirty Checking, Caching und Lazy-Loading um
+  - Hibernate bringt auch extra Features mit $arrow$ Bei Nutzung Vendor lock
+]
+
+#slide(align: horizon)[
+  #set text(size: 20pt)
+  *Jakarta Persistence (Die Spezifikation):*
+  - JPA ist _nur_ eine Spezifikation: Eine Menge an Interfaces und Annotationen, die durch JakartaEE definiert werden
+  - Spec definiert, was ein ORM tun muss, aber enthält keine Implementation
+  - Code ist nur von diesen APIs abhängig
+  - Provider kann theoretisch einfach gewechselt werden
+  
+  #pause
+
+  *Spring Data JPA (Die Abstraktion):*
+  - Spring Data JPA ist die höchste Schicht und entfernt restlichen Boilerplate
+  - Früher: Schreiben von DAO-Implementationen mit `EntityManager`
+  - Spring Data generiert sie zur Runtime
+  - Entwickler deklariert nur Interface
+  - Spring Data JPA erstellt einen dynamischen JDK Proxy, unterstützt durch `SimpleJpaRepository` und _derived-query Execution_
+  - Spring Data Konzept ist Provider-agnostisch: `spring-data-mongodb`, `spring-data-jdbc` nutzen das gleiche Repository-Modell
+]
+
+== Interface Hierarchie
+
+#slide(align: horizon)[
+  JPA hat eine Interface Hierarchie, die Methoden pro Level hinzufügt
+  - `Repository<T, ID>`: Marker Interface ohne keine Methoden. Wird genutzt für Spring Proxy Detection
+  - `CrudRepository<T, ID>`: einfaches CRUD: `save`, `findById`, `findAll`, `count`, `existsById`, `delete`... (seit Boot 3 auch `ListCrudRepository` das bei `findAll()` `List<T>` zurückgibt)
+  - `PagingAndSortingRepository`: fügt `findAll(Pageable)` und `findAll(Sort)` hinzu
+  - `JpaRepository<T, ID>`: JPA spezifische Extras (`flush`, `saveAndFlush`, `deleteAllInBatch`, `getReferenceById`)
+
+  Wenn `JpaRepository` genutzt wird, stehen sofort ~20 Methoden zur verfügung, ohne eine Zeile SQL zu schreiben.
+]
+
+== Methoden
+
+#slide(align: horizon)[
+  #set text(size: 18pt)
+  #table(
+    columns: (auto, 1fr, 1fr),
+    table.header(
+      [Methode], [Was macht sie?], [Hinweise],
+    ),
+    [`save(entity)`], [Neu $arrow$ `persist()` \ Vorhanden $arrow$ `merge()`], [SQL kommt erst später in der Ausführung.],
+    [`findById(id)`], [`SELECT` nach PK, returns `Optional<T>`], [In Kotlin eher `findByIdOrNull()` oder `orElse(null)`],
+    [`findAll()`], [`SELECT` auf allen Rows], [Keine Limits, kann in Production gefährlich sein],
+    [`count()` \ `existsById()`], [`COUNT` Query ohne Hydration], [Besser als `findAll().size > 0`],
+    [`delete(entity)` \ `deleteById(id)`], [`SELECT` + `DELETE`, eine Entity pro SQL], [`deleteAll()` looped pro Row; `deleteAllInBatch()` löscht mit einem Statement],
+    [`findAll(pageable)`], [`SELECT` mit Limit und Count Query], [Sorting mit `Sort.by("dueDate").descending()` wird in SQL ausgeführt],
+  )
+]
+
+#slide(align: horizon)[
+  *Transactions sind mit dabei:*
+  - `SimpleJpaRepository` ist annotated
+    - Reads laufen in einer read-only Transaction
+    - Writes mit einer normalen Transaction
+    - Einfache Repo Aufrufe funktionieren auch ohne `@Transactional` Annotation
+
+  *Derived Queries:*
+  - Alles was über CRUD hinausgeht (z.B.: `findByTitleContainsIgnoreCase`) funktioniert
+  - Spring Data übersetzt Funktionsnamen in ein JPA Criteria
+  - JPA Criteria wird von Hibernate in SQL gerendert
+  - Pipeline: Methodenname $arrow$ Criteria $arrow$ JPQL $arrow$ SQL 
+]
+
+== `save` in Detail
+
+#slide(align: horizon)[
+  #set text(size: 19pt)
+  - Ist die Entity neu (keine ID oder ID ist null) ruft Spring Data `EntityManager.persist()` auf
+  - Die Entity wird gemanaged und erhält eine neue ID
+  #line(length: 100%, stroke: gray.lighten(50%))
+  #pause
+  - Wenn die Entity eine ID hat geht Spring Data davon aus, dass sie existiert und ruft `merge()` auf
+  - Hibernate erzeugt ein `SELECT` um die Entity zu laden und kopiert die neuen Daten in die Entity
+  -  Jetzt existieren zwei Objekte
+    1. Der Input mit den neuen Daten
+    2. Die managed Instanz
+  - `save()` gibt die managed Instanz zurück 
+  #line(length: 100%, stroke: gray.lighten(50%))
+  #pause
+  *Edge Case:* Entities mit manuell zugewiesener ID brechen die `has ID = exists` Annahme. \
+  *Fix:* Implementiere das `Persistable` Interface so, dass Spring Data nachfragt, ob eine Entity neu oder vorhanden ist. Oder `@Version` benutzen (null `@Version` ist guter neu Indikator)
+]
