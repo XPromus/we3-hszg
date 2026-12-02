@@ -361,7 +361,7 @@
 /// - If `columns` is `none`, create as many columns of width `1fr` as there are content blocks.
 /// - Otherwise assume that `columns` is an array of widths already, use that.
 /// - If `rows` is an integer, create that many rows of height `1fr`.
-/// - If `rows` is `none`, create that many rows of height `1fr` as are needed given the number of co/ -ntent blocks and columns.
+/// - If `rows` is `none`, create that many rows of height `1fr` as are needed given the number of content blocks and columns.
 /// - Otherwise assume that `rows` is an array of heights already, use that.
 /// - Check that there are enough rows and columns to fit in all the content blocks.
 ///

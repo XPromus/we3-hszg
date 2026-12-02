@@ -10,14 +10,14 @@
 
 #slide(align: horizon)[
   *JDBC (Die Baseline):*
-  - Roher Datenbank Zugang über Java
+  - Roher Datenbankzugang über Java
   - Der Entwickler verwaltet Verbindungen, schreibt SQL und mapped `ResultSet` manuell auf Felder
   - Es funktioniert, ist aber verbose und zieht SQL in den Business-Code
 
   #pause
 
   *Hibernate (Der Provider):*
-  - Hibernate ist der praktische Standard für JPA Implementierungen und der Standard in Springboot
+  - Hibernate ist der praktische Standard für JPA Implementierungen und der Standard in Spring Boot
   - Übersetzt Entity-State zu SQL und setzt Dirty Checking, Caching und Lazy-Loading um
   - Hibernate bringt auch extra Features mit $arrow$ Bei Nutzung Vendor lock
 ]
@@ -33,10 +33,10 @@
   #pause
 
   *Spring Data JPA (Die Abstraktion):*
-  - Spring Data JPA ist die höchste Schicht und entfernt restlichen Boilerplate
+  - Spring Data JPA ist die höchste Schicht und entfernt den restlichen Boilerplate
   - Früher: Schreiben von DAO-Implementationen mit `EntityManager`
   - Spring Data generiert sie zur Runtime
-  - Entwickler deklariert nur Interface
+  - Entwickler deklariert nur ein Interface
   - Spring Data JPA erstellt einen dynamischen JDK Proxy, unterstützt durch `SimpleJpaRepository` und _derived-query Execution_
   - Spring Data Konzept ist Provider-agnostisch: `spring-data-mongodb`, `spring-data-jdbc` nutzen das gleiche Repository-Modell
 ]
@@ -45,12 +45,12 @@
 
 #slide(align: horizon)[
   JPA hat eine Interface Hierarchie, die Methoden pro Level hinzufügt
-  - `Repository<T, ID>`: Marker Interface ohne keine Methoden. Wird genutzt für Spring Proxy Detection
-  - `CrudRepository<T, ID>`: einfaches CRUD: `save`, `findById`, `findAll`, `count`, `existsById`, `delete`... (seit Boot 3 auch `ListCrudRepository` das bei `findAll()` `List<T>` zurückgibt)
+  - `Repository<T, ID>`: Marker Interface mit keinen Methoden. Wird genutzt für Spring Proxy Detection
+  - `CrudRepository<T, ID>`: einfaches CRUD: `save`, `findById`, `findAll`, `count`, `existsById`, `delete`... (seit Boot 3 auch `ListCrudRepository` welches bei `findAll()` `List<T>` zurückgibt)
   - `PagingAndSortingRepository`: fügt `findAll(Pageable)` und `findAll(Sort)` hinzu
-  - `JpaRepository<T, ID>`: JPA spezifische Extras (`flush`, `saveAndFlush`, `deleteAllInBatch`, `getReferenceById`)
+  - `JpaRepository<T, ID>`: JPA-spezifische Extras (`flush`, `saveAndFlush`, `deleteAllInBatch`, `getReferenceById`)
 
-  Wenn `JpaRepository` genutzt wird, stehen sofort ~20 Methoden zur verfügung, ohne eine Zeile SQL zu schreiben.
+  Wenn `JpaRepository` genutzt wird, stehen sofort ~20 Methoden zur Verfügung, ohne eine Zeile SQL zu schreiben.
 ]
 
 == Methoden
@@ -76,7 +76,7 @@
   - `SimpleJpaRepository` ist annotated
     - Reads laufen in einer read-only Transaction
     - Writes mit einer normalen Transaction
-    - Einfache Repo Aufrufe funktionieren auch ohne `@Transactional` Annotation
+    - Einfache Repo-Aufrufe funktionieren auch ohne `@Transactional` Annotation
 
   *Derived Queries:*
   - Alles was über CRUD hinausgeht (z.B.: `findByTitleContainsIgnoreCase`) funktioniert
@@ -93,7 +93,7 @@
   - Die Entity wird gemanaged und erhält eine neue ID
   #line(length: 100%, stroke: gray.lighten(50%))
   #pause
-  - Wenn die Entity eine ID hat geht Spring Data davon aus, dass sie existiert und ruft `merge()` auf
+  - Wenn die Entity eine ID hat, geht Spring Data davon aus, dass sie existiert und ruft `merge()` auf
   - Hibernate erzeugt ein `SELECT` um die Entity zu laden und kopiert die neuen Daten in die Entity
   -  Jetzt existieren zwei Objekte
     1. Der Input mit den neuen Daten
@@ -102,5 +102,5 @@
   #line(length: 100%, stroke: gray.lighten(50%))
   #pause
   *Edge Case:* Entities mit manuell zugewiesener ID brechen die `has ID = exists` Annahme. \
-  *Fix:* Implementiere das `Persistable` Interface so, dass Spring Data nachfragt, ob eine Entity neu oder vorhanden ist. Oder `@Version` benutzen (null `@Version` ist guter neu Indikator)
+  *Fix:* Implementiere das `Persistable` Interface so, dass Spring Data nachfragt, ob eine Entity neu oder vorhanden ist. Oder `@Version` benutzen (null `@Version` ist ein guter Neu-Indikator)
 ]

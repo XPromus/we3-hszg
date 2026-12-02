@@ -6,8 +6,8 @@
 
 #slide(align: horizon)[
   *Wie funktionieren Queries?*
-  - Repository Methode wird vom Entwickler implementiert
-  - Spring Data parst den Methodennamen beim Startup und baut JPA Kriterien damit
+  - Repository-Methode wird vom Entwickler implementiert
+  - Spring Data parst den Methodennamen beim Startup und baut damit JPA-Kriterien auf
   - Hibernate rendert SQL basierend auf Kriterien
 
   #pause
@@ -52,13 +52,13 @@
 
 #slide()[
   === Schritt 1: Startup - Spring Data parsed Methodenname
-  Beim Applications-Start baut Spring Data eine `JpaRepositoryFactory` for das Interface, findet keine Implementation und entscheidet sich eine eigene herzuleiten:
+  Beim Anwendungsstart baut Spring Data eine `JpaRepositoryFactory` für das Interface, findet keine Implementation und entscheidet sich, eine eigene abzuleiten:
   #pause
   1. `PartTree` teilt den Namen:
     - Subjekt: `findBy`
     - Prädikate: `Title`, `Containing`, `IgnoreCase`, `And`, `Done`
   #pause
-  2. Jeder Teil wird auf einen `Part` gemapped (mit `LIKE` und `IGNORE_CASE` und Metadata Poperty Lookup)
+  2. Jeder Teil wird auf einen `Part` gemapped (mit `LIKE` und `IGNORE_CASE` und Metadata Property Lookup)
     - `title` & `done` werden mit `Todo` gefunden
     - Rechtschreibfehler werfen #text(size: 20pt)[`PropertyReferenceException: No property 'titel' found for type 'Todo'`]
   #pause
@@ -118,7 +118,7 @@
 ]
 
 #slide()[
-  === Schritt 2: Aufbau der Criteria Query durch JPA
+  === Schritt 2: Aufbau der Criteria-Query durch JPA
   #set text(size: 20pt)
   ```java
     CriteriaBuilder cb = em.getCriteriaBuilder();
@@ -140,7 +140,7 @@
 
 #slide()[
   === Schritt 3: JPQL
-  Hibernate übersetzt den Criteria-Tree zu JPQL Semantiken $arrow$ die gleiche Query wie Handgeschrieben
+  Hibernate übersetzt den Criteria-Tree zu JPQL Semantiken $arrow$ die gleiche Query wie handgeschrieben
   #set text(size: 20pt)
   ```kotlin
     @Query(
@@ -184,7 +184,7 @@
     [Queries gegen], [Entities und Property Names], [Tables und Columns],
     [Datenbank Dialekt], [Portabel zwischen DBs], [ein Dialekt festgelegt],
     [Return Values], [Entities, DTOs, Scalars], [Entities (mapped), Scalars, DTOs (schwerer)],
-    [Gebraucht für], [95% der Fälle], [Window Funktionen, CTEs, Edge Cases],
+    [Gebraucht für], [95% der Fälle], [Window-Funktionen, CTEs, Edge Cases],
   )
 ]
 
@@ -204,8 +204,8 @@
     }
   ```
 
-  - *Named Parameters:* `:param` wird `?1` bevorzugt
-  - Native + `Pageable` benötigt `countQuery`, da Spring nicht zuverlässig Count erahnen kann
+  - *Named Parameters:* `:param` wird gegenüber `?1` bevorzugt
+  - Native + `Pageable` benötigt `countQuery`, da Spring die Count-Query nicht zuverlässig erraten kann
 ]
 
 == Projections
@@ -215,19 +215,19 @@
   - Entities ziehen Lazy Relations mit in die Response
   - DB Schema sollte nicht der API Contract sein
 
-  *Interface Projection:* Spring generiert einen Proxy der nur die angegeben Properties zurückgibt.
+  *Interface Projection:* Spring generiert einen Proxy, der nur die angegebenen Properties zurückgibt.
   ```kotlin
     interface TodoOverview {
       val id: Long,
       val title: String
     }
 
-    fun findAllProjectedby(pageable: Pageable): Page<TodoOverview>
+    fun findAllProjectedBy(pageable: Pageable): Page<TodoOverview>
   ```
 ]
 
 #slide(align: horizon)[
-  *DTO Contructor Projection:* Bester Ansatz für Kotlin. Kein Proxy oder Reflektions-Tricks
+  *DTO Constructor Projection:* Bester Ansatz für Kotlin. Kein Proxy oder Reflexions-Tricks
   ```kotlin
     data class TodoSummary(val id: Long, val title: String, val count: Long)
 
