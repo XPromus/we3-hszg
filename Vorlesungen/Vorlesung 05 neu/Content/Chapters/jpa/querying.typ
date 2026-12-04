@@ -240,19 +240,19 @@
   ```
 ]
 
-== Pagination und Sorting
+// == Pagination und Sorting
 
-#slide(align: horizon)[
-  ```kotlin
-    val page: Page<Todo> = repo.findAll(
-      PageRequest.of(0, 20, Sort.by("dueDate").descending().and(Sort.by("id")))
-    )
-  ```
+// #slide(align: horizon)[
+//   ```kotlin
+//     val page: Page<Todo> = repo.findAll(
+//       PageRequest.of(0, 20, Sort.by("dueDate").descending().and(Sort.by("id")))
+//     )
+//   ```
 
-  #table(
-    columns: (auto, auto, auto, 1fr),
-    table.header(
-      [Return], [Count query?], [], [],
-    )
-  )
-]
+//   #table(
+//     columns: (auto, auto, auto, 1fr),
+//     table.header(
+//       [Return], [Count query?], [], [],
+//     )
+//   )
+// ]

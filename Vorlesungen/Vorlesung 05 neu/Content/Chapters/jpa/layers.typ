@@ -3,6 +3,11 @@
 == Schichten
 
 #slide(align: horizon)[
+
+  #speaker-note()[
+    Jede Schicht kennt nur die darunterliegende: Repositories wissen nichts von SQL, Hibernate nichts von Spring. Genau diese Entkopplung macht es möglich, PostgreSQL gegen H2 zu tauschen, ohne eine Zeile am Repository-Code zu ändern. Im Modulverzeichnis funktioniert dieser Stack auch umgekehrt als Prüfungsfrage: Nennt die fünf Schichten von oben nach unten.
+  ]
+
   #set text(size: 20pt)
   #let nodeWidth = 30em
   #fletcher-diagram(
@@ -26,13 +31,14 @@
     pause,
     fletcher.node((0, 5), [Datenbank], width: nodeWidth),
   )
-
-  #speaker-note()[
-    
-  ]
 ]
 
 #slide(align: horizon)[
+
+  #speaker-note()[
+    Historischer Kontext: JDBC gibt es seit 1997, Hibernate seit 2001, gegründet von Gavin King explizit als Reaktion auf den umständlichen EJB-2-Standard. Zum Vendor Lock: Sobald Hibernate-spezifische Annotationen oder APIs im Code stehen, wird ein Wechsel zu einem anderen Provider wie EclipseLink teuer. Prüfungsrelevant: Wer ist Default-Provider in Spring Boot? (Antwort: Hibernate.)
+  ]
+
   *JDBC (Die Baseline):*
   - Roher Datenbankzugang über Java
   - Der Entwickler verwaltet Verbindungen, schreibt SQL und mapped `ResultSet` manuell auf Felder
@@ -47,6 +53,11 @@
 ]
 
 #slide(align: horizon)[
+
+  #speaker-note()[
+    JPA hieß früher Java Persistence API und wurde von Oracle an Eclipse übergeben, seit Jakarta EE 9 heißt das Paket jakarta.persistence statt javax.persistence. Bei Altcode sieht man oft noch die alten Imports. Wichtig fürs Verständnis: Der Code in diesem Kurs hängt an JPA und Spring Data, nie direkt an Hibernate. Der JDK Proxy bedeutet konkret: Es gibt nie eine von euch geschriebene Repository-Klasse, die Implementierung entsteht zur Laufzeit.
+  ]
+
   #set text(size: 20pt)
   *Jakarta Persistence (Die Spezifikation):*
   - JPA ist _nur_ eine Spezifikation: Eine Menge an Interfaces und Annotationen, die durch JakartaEE definiert werden
